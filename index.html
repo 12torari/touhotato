@@ -16,6 +16,10 @@
 		<meta name="mobile-web-app-capable" content="yes">
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 		<meta name="apple-mobile-web-app-title" content="Touhotato">
+		<!-- 2026-12-05: ホーム画面に置いたときの名前・アイコン・開き方（Android の Chrome が全画面で開く）。
+		     公開物を作る手順（tools/qa/web/build_public_export.ps1）が releases/r-a333c3808d6cce2ef9175c0c/index.webmanifest を書き出し後に足す。
+		     オフライン用の service worker は作らない。 -->
+		<link rel="manifest" href="releases/r-a333c3808d6cce2ef9175c0c/index.webmanifest">
 		<title>touhotato</title>
 		<style>
 html, body, #canvas {
@@ -51,9 +55,9 @@ body {
 }
 
 /* 2026-07-30: 縦画面案内と開始画面の文字が長押しで選択され、iOSのコピー吹き出しが
-   ゲーム上に乗っていた。canvas と同じ抑制をこの2要素にも掛ける。
+   ゲーム上に乗っていた。canvas と同じ抑制をこの要素にも掛ける（縦画面案内は 2026-12-05 に外した）。
    #status-notice(エラー本文)は不具合報告でコピーしたいので対象に含めない。 */
-#rotate-overlay, #status-start {
+#status-start {
 	-webkit-user-select: none;
 	user-select: none;
 	-webkit-touch-callout: none;
@@ -76,8 +80,7 @@ body {
 
 #status {
 	background-color: #0a0812;
-	/* rotate-overlay(z-index:10)より前面に置く: portrait中でもロード進捗と
-	   エラー通知が隠れず読める(2026-07-19 静的監査是正)。 */
+	/* 2026-07-19: 縦画面案内(z-index:10)より前面に置いていた(案内は 2026-12-05 に外した)。 */
 	z-index: 11;
 	display: flex;
 	flex-direction: column;
@@ -196,6 +199,36 @@ body {
 	margin-top: 0.6rem;
 }
 
+/* 2026-12-05: iPhone / iPad の Safari のタブで初めて開いたときの案内（ホーム画面・消音スイッチ）。 */
+#status-hints {
+	display: none;
+	max-width: 22rem;
+	margin: 0 auto 1rem;
+	padding: 0.8rem 1rem;
+	border: 1px solid #b997d1;
+	border-radius: 0.5rem;
+	background-color: #1d1428;
+	color: #f5edf8;
+	font-size: 0.9rem;
+	line-height: 1.5;
+	text-align: left;
+}
+#status-hints p {
+	margin: 0 0 0.4rem;
+}
+#status-hints-close {
+	display: block;
+	margin: 0.6rem auto 0;
+	min-width: 6rem;
+	min-height: 2.5rem;
+	border: 1px solid #b997d1;
+	border-radius: 0.4rem;
+	background-color: #2d1e3c;
+	color: #f5edf8;
+	font: inherit;
+	touch-action: manipulation;
+}
+
 /* --- safe-area 計測プローブ (2026-07-19 Codex監査是正・確定バグ4) ---
    env(safe-area-inset-*) の実値(CSS px)を padding として持つ不可視要素。
    ゲーム側(mobile_input_controller.gd)が JavaScriptBridge で computedStyle を
@@ -212,46 +245,11 @@ body {
 	padding-left: env(safe-area-inset-left, 0px);
 }
 
-/* --- 縦画面案内オーバーレイ (2026-07-18 スマホWeb対応 / 2026-07-19 是正) ---
-   タイトルを含む全シーンで、縦向き(portrait)のときだけ表示する。
-   2026-07-19: pointer-events:auto で portrait 中は背後のゲーム入力を遮断する
-   (安全側採用: 縦向きのまま背後のメニュー/戦闘が誤操作されない)。
-   landscape では display:none となり入力へ一切関与しない。音声開始の初回
-   gesture は「横向きに直した後の最初の操作」が canvas に届いて成立する
-   (portrait 中の gesture で開始できない点は仕様上のトレードオフ)。
-   orientation lock の成功は前提にしない(CSS media query のみで判定)。 */
-#rotate-overlay {
-	display: none;
-	position: fixed;
-	inset: 0;
-	z-index: 10;
-	background-color: rgba(10, 8, 18, 0.92);
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	text-align: center;
-	pointer-events: auto;
-	touch-action: none;
-	/* ノッチ/ホームインジケータの safe-area を避けて文字を置く */
-	padding: calc(2rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right))
-		calc(2rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-}
-
-@media (orientation: portrait) {
-	#rotate-overlay {
-		display: flex;
-	}
-}
-
-#rotate-overlay .rotate-icon {
-	font-size: 3rem;
-	margin-bottom: 1rem;
-}
+/* 縦画面案内オーバーレイは 2026-12-05 に外した（作者の答え「案A 縦のまま戦闘まで遊べるように、画面を縦長に作り直す」）。
+   縦向きでは、ゲームが画面を 幅360 × 高さ640〜880 に切り替えて、そのまま遊べる（scripts/managers/screen_scale_manager.gd）。 */
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="releases/r-1c714fb8e6b757a6d9e0f56d/index.icon.png" />
-<link rel="apple-touch-icon" href="releases/r-1c714fb8e6b757a6d9e0f56d/index.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="releases/r-a333c3808d6cce2ef9175c0c/index.icon.png" />
+<link rel="apple-touch-icon" href="releases/r-a333c3808d6cce2ef9175c0c/index.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -261,31 +259,27 @@ body {
 
 		<div id="safe-area-probe" aria-hidden="true"></div>
 
-		<div id="rotate-overlay" aria-hidden="true">
-			<div class="rotate-icon">&#8635;&#128241;</div>
-			<div>端末を横向きに</div>
-		</div>
-
 		<noscript>
 			Your browser does not support JavaScript.
 		</noscript>
 
 		<div id="status">
 			<div id="status-fanwork">本作は上海アリス幻樂団の『東方Project』の二次創作であり、上海アリス幻樂団とは一切関係のない非公式のファンメイド作品です。</div>
-			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="releases/r-1c714fb8e6b757a6d9e0f56d/index.png" alt="">
+			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="releases/r-a333c3808d6cce2ef9175c0c/index.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-loading-note">読み込み中です。初回は数十秒〜数分かかります。</div>
 			<div id="status-notice"></div>
 			<div id="status-start">
+				<div id="status-hints"></div>
 				<button id="status-start-button" type="button">タップ／クリックして開始</button>
 				<div id="status-start-note">音声が有効になります</div>
 			</div>
 		</div>
 
-		<script>(function(){var m={"touhotato_native.web.template_release.wasm32.nothreads.wasm":"releases/r-1c714fb8e6b757a6d9e0f56d/touhotato_native.web.template_release.wasm32.nothreads.wasm"};var f=window.fetch.bind(window);window.fetch=function(u,o){if(typeof u==="string"&&Object.prototype.hasOwnProperty.call(m,u)){u=m[u];}return f(u,o);};})();</script>
-<script src="releases/r-1c714fb8e6b757a6d9e0f56d/index.js"></script>
+		<script>(function(){var m={"touhotato_native.web.template_release.wasm32.nothreads.wasm":"releases/r-a333c3808d6cce2ef9175c0c/touhotato_native.web.template_release.wasm32.nothreads.wasm"};var f=window.fetch.bind(window);window.fetch=function(u,o){if(typeof u==="string"&&Object.prototype.hasOwnProperty.call(m,u)){u=m[u];}return f(u,o);};})();</script>
+<script src="releases/r-a333c3808d6cce2ef9175c0c/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"releases/r-1c714fb8e6b757a6d9e0f56d/index","experimentalVK":false,"fileSizes":{"releases/r-1c714fb8e6b757a6d9e0f56d/index.pck":36730844,"releases/r-1c714fb8e6b757a6d9e0f56d/index.wasm":1508095},"focusCanvas":true,"gdextensionLibs":["touhotato_native.web.template_release.wasm32.nothreads.wasm"],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"releases/r-a333c3808d6cce2ef9175c0c/index","experimentalVK":false,"fileSizes":{"releases/r-a333c3808d6cce2ef9175c0c/index.pck":49793212,"releases/r-a333c3808d6cce2ef9175c0c/index.wasm":1508095},"focusCanvas":true,"gdextensionLibs":["touhotato_native.web.template_release.wasm32.nothreads.wasm"],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 
 (function () {
@@ -415,6 +409,194 @@ const GODOT_THREADS_ENABLED = false;
 	const statusLoadingNote = document.getElementById('status-loading-note');
 	const statusStart = document.getElementById('status-start');
 	const statusStartButton = document.getElementById('status-start-button');
+
+	// --- 2026-12-05 スマホのシェル（点検 tmp/brief/mobile-audit-20261205.md の 6-1・5-3・4-3・1-4・1-1・5-2・2-5） ---
+	// 案内の出し方。作者が判断待ちのページで選ぶ（点検の「作者が決める物」2・3）。選ばれたら窓口がここを変える。
+	//   HOME_SCREEN_HINT_MODE: 'first_visit' = iPhone / iPad の Safari のタブで初めて開いたとき1回出す（案A、既定）
+	//                          'off'         = 出さない（案B）
+	//   IOS_MUTE_SWITCH_HINT : true = iPhone / iPad で初めて遊ぶとき「消音スイッチが入っていると音が出ません」を1回出す（案A、既定）
+	const HOME_SCREEN_HINT_MODE = 'first_visit';
+	const IOS_MUTE_SWITCH_HINT = true;
+	const HINTS_SEEN_KEY = 'touhotato_shell_hints_v1';
+	window.__touhotato_hint_config = {home: HOME_SCREEN_HINT_MODE, mute: IOS_MUTE_SWITCH_HINT};
+
+	// ページが隠れた・見えた・戻るの操作を、ゲーム（scripts/managers/web_page_lifecycle.gd）へ知らせる。
+	// ゲームは起動時に window.__touhotato_lifecycle_cb へ関数を入れる。入る前に起きた分は旗と回数で読める。
+	window.__touhotato_page_hidden = document.visibilityState === 'hidden';
+	window.__touhotato_hidden_count = 0;
+	window.__touhotato_back_count = 0;
+	window.__touhotato_lifecycle_cb = null;
+	function notifyGame(kind) {
+		const cb = window.__touhotato_lifecycle_cb;
+		if (typeof cb !== 'function') {
+			return;
+		}
+		try {
+			cb(kind);
+		} catch (err) {
+			console.warn('Touhotato lifecycle callback failed:', err);
+		}
+	}
+	document.addEventListener('visibilitychange', function () {
+		if (document.visibilityState === 'hidden') {
+			window.__touhotato_page_hidden = true;
+			window.__touhotato_hidden_count += 1;
+			notifyGame('hidden');
+		} else {
+			window.__touhotato_page_hidden = false;
+			notifyGame('visible');
+		}
+	});
+	// 戻るの操作（Android の戻るボタン・端からのなぞり、iPhone の端のなぞり）。ゲームの開始のときに履歴を1つ積み、
+	// 戻るが来たら積み直して、ゲームへ「戻る」と知らせる（戦闘中なら一時停止が開く。タイトルでは何もしない）。
+	let historyArmed = false;
+	function armBackGuard() {
+		if (historyArmed || !window.history || typeof window.history.pushState !== 'function') {
+			return;
+		}
+		historyArmed = true;
+		try {
+			window.history.pushState({touhotato: 1}, '', window.location.href);
+		} catch (err) {
+			historyArmed = false;
+			return;
+		}
+		window.addEventListener('popstate', function () {
+			try {
+				window.history.pushState({touhotato: 1}, '', window.location.href);
+			} catch (err) {
+				// 積み直せないときは、戻る操作がそのままページを出る。
+			}
+			window.__touhotato_back_count += 1;
+			notifyGame('back');
+		});
+	}
+	// ブラウザに「この保存を消さないで」と頼む（確認の画面は出ない。ブラウザが自分で判断する）。
+	function requestPersistentStorage() {
+		try {
+			if (navigator.storage && typeof navigator.storage.persist === 'function') {
+				navigator.storage.persist().then(function (granted) {
+					console.log('Touhotato storage.persist:', granted);
+				}, function (err) {
+					console.log('Touhotato storage.persist failed:', err);
+				});
+			}
+		} catch (err) {
+			console.log('Touhotato storage.persist unavailable:', err);
+		}
+	}
+	function isIosDevice() {
+		const ua = navigator.userAgent || '';
+		return /iPad|iPhone|iPod/.test(ua)
+			|| (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	}
+	function isStandaloneDisplay() {
+		return navigator.standalone === true
+			|| !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+	}
+	function showFirstVisitHints() {
+		const box = document.getElementById('status-hints');
+		if (!box || !isIosDevice()) {
+			return;
+		}
+		let seen = false;
+		try {
+			seen = window.localStorage.getItem(HINTS_SEEN_KEY) === '1';
+		} catch (err) {
+			seen = false;
+		}
+		if (seen) {
+			return;
+		}
+		const lines = [];
+		if (HOME_SCREEN_HINT_MODE === 'first_visit' && !isStandaloneDisplay()) {
+			lines.push('ホーム画面に追加すると、保存が消えず、全画面で遊べます');
+			lines.push('プライベートブラウズでは保存が残りません');
+		}
+		if (IOS_MUTE_SWITCH_HINT) {
+			lines.push('消音スイッチが入っていると音が出ません');
+		}
+		if (lines.length === 0) {
+			return;
+		}
+		lines.forEach(function (text) {
+			const p = document.createElement('p');
+			p.textContent = text;
+			box.appendChild(p);
+		});
+		const close = document.createElement('button');
+		close.id = 'status-hints-close';
+		close.type = 'button';
+		close.textContent = '閉じる';
+		close.addEventListener('click', function () {
+			box.style.display = 'none';
+		});
+		box.appendChild(close);
+		box.style.display = 'block';
+		// 出したことを残す。2回目から出さない。
+		try {
+			window.localStorage.setItem(HINTS_SEEN_KEY, '1');
+		} catch (err) {
+			// 保存できない環境では毎回出る。
+		}
+	}
+
+	// 読み込みの進み具合に releases/r-a333c3808d6cce2ef9175c0c/index.side.wasm（約44MB）を数える。Godot の onProgress は releases/r-a333c3808d6cce2ef9175c0c/index.pck と releases/r-a333c3808d6cce2ef9175c0c/index.wasm
+	// だけを数え、side module は Emscripten が自分で取りに行くため、100% の後に止まって見えていた。
+	// その取得の応答を、同じ中身のまま数えながら通す（二重に落とさない）。
+	const sideProgress = {current: 0, total: 0};
+	const godotProgress = {current: 0, total: 0};
+	function updateProgressBar() {
+		const total = godotProgress.total + sideProgress.total;
+		const sideDone = sideProgress.total > 0 ? Math.min(sideProgress.current, sideProgress.total) : 0;
+		const current = godotProgress.current + sideDone;
+		if (total > 0 && current > 0) {
+			statusProgress.value = Math.min(current, total);
+			statusProgress.max = total;
+		} else {
+			statusProgress.removeAttribute('value');
+			statusProgress.removeAttribute('max');
+		}
+	}
+	(function wrapSideModuleFetch() {
+		if (typeof window.fetch !== 'function' || typeof TransformStream !== 'function'
+				|| typeof Response !== 'function') {
+			return;
+		}
+		const originalFetch = window.fetch.bind(window);
+		window.fetch = function (input, init) {
+			const url = typeof input === 'string' ? input : (input && input.url) || '';
+			if (!/(^|\/)index\.side\.wasm(\?|#|$)/.test(url)) {
+				return originalFetch(input, init);
+			}
+			return originalFetch(input, init).then(function (response) {
+				try {
+					if (!response || !response.ok || !response.body) {
+						return response;
+					}
+					const length = parseInt(response.headers.get('content-length') || '0', 10);
+					if (length > 0) {
+						sideProgress.total = length;
+					}
+					const counter = new TransformStream({
+						transform: function (chunk, controller) {
+							sideProgress.current += chunk.byteLength || 0;
+							updateProgressBar();
+							controller.enqueue(chunk);
+						},
+					});
+					return new Response(response.body.pipeThrough(counter), {
+						status: response.status,
+						statusText: response.statusText,
+						headers: response.headers,
+					});
+				} catch (err) {
+					console.warn('Touhotato side module progress wrapper failed:', err);
+					return response;
+				}
+			});
+		};
+	}());
 	const mainPack = GODOT_CONFIG['mainPack'] || GODOT_CONFIG['executable'] + '.pck';
 	const query = new URLSearchParams(window.location.search);
 	const stage1QaEnabled = query.get('ttqa_stage1') === '1';
@@ -452,13 +634,9 @@ const GODOT_THREADS_ENABLED = false;
 			.concat(GODOT_CONFIG['args'] || [])
 			.concat(stage1QaArgs),
 		'onProgress': function (current, total) {
-			if (current > 0 && total > 0) {
-				statusProgress.value = current;
-				statusProgress.max = total;
-			} else {
-				statusProgress.removeAttribute('value');
-				statusProgress.removeAttribute('max');
-			}
+			godotProgress.current = current > 0 ? current : 0;
+			godotProgress.total = total > 0 ? total : 0;
+			updateProgressBar();
 		},
 	});
 	const engine = new Engine(engineConfig);
@@ -539,6 +717,9 @@ const GODOT_THREADS_ENABLED = false;
 		// AudioManager reads this flag during Godot startup. It is set before
 		// callMain so title BGM can start inside this trusted browser action.
 		window.__touhotato_audio_unlocked = true;
+		// 2026-12-05: 最初のタップで、保存を消さない頼みと、戻る操作の受け止めを始める。
+		requestPersistentStorage();
+		armBackGuard();
 		setStatusMode('progress');
 		engine.start().then(() => {
 			setStatusMode('hidden');
@@ -592,6 +773,7 @@ const GODOT_THREADS_ENABLED = false;
 			engine.preloadFile(mainPack, mainPack),
 		]).then(() => {
 			setStatusMode('start');
+			showFirstVisitHints();
 		}, displayFailureNotice);
 	}
 }());
