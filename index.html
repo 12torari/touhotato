@@ -17,9 +17,9 @@
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 		<meta name="apple-mobile-web-app-title" content="Touhotato">
 		<!-- 2026-12-05: ホーム画面に置いたときの名前・アイコン・開き方（Android の Chrome が全画面で開く）。
-		     公開物を作る手順（tools/qa/web/build_public_export.ps1）が releases/r-ce55155801ca31b98f1c6a02/index.webmanifest を書き出し後に足す。
+		     公開物を作る手順（tools/qa/web/build_public_export.ps1）が releases/r-850ea12b80ef7608c993fe34/index.webmanifest を書き出し後に足す。
 		     オフライン用の service worker は作らない。 -->
-		<link rel="manifest" href="releases/r-ce55155801ca31b98f1c6a02/index.webmanifest">
+		<link rel="manifest" href="releases/r-850ea12b80ef7608c993fe34/index.webmanifest">
 		<title>touhotato</title>
 		<style>
 html, body, #canvas {
@@ -331,8 +331,8 @@ body {
 /* 縦画面案内オーバーレイは 2026-12-05 に外した（作者の答え「案A 縦のまま戦闘まで遊べるように、画面を縦長に作り直す」）。
    縦向きでは、ゲームが画面を 幅360 × 高さ640〜880 に切り替えて、そのまま遊べる（scripts/managers/screen_scale_manager.gd）。 */
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="releases/r-ce55155801ca31b98f1c6a02/index.icon.png" />
-<link rel="apple-touch-icon" href="releases/r-ce55155801ca31b98f1c6a02/index.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="releases/r-850ea12b80ef7608c993fe34/index.icon.png" />
+<link rel="apple-touch-icon" href="releases/r-850ea12b80ef7608c993fe34/index.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -348,7 +348,7 @@ body {
 
 		<div id="status">
 			<div id="status-fanwork">本作は上海アリス幻樂団の『東方Project』の二次創作であり、上海アリス幻樂団とは一切関係のない非公式のファンメイド作品です。</div>
-			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="releases/r-ce55155801ca31b98f1c6a02/index.png" alt="">
+			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="releases/r-850ea12b80ef7608c993fe34/index.png" alt="">
 			<!-- Inline PNGs travel with index.html in both staging and versioned public releases.
 			     docs/design/publicpage-fable-20261220/make_page.py hero('s'), hero('w'), shot-sample-1..3.png -->
 			<div id="status-art" aria-hidden="true">
@@ -372,10 +372,10 @@ body {
 			</div>
 		</div>
 
-		<script>(function(){var m={"touhotato_native.web.template_release.wasm32.nothreads.wasm":"releases/r-ce55155801ca31b98f1c6a02/touhotato_native.web.template_release.wasm32.nothreads.wasm"};var f=window.fetch.bind(window);window.fetch=function(u,o){if(typeof u==="string"&&Object.prototype.hasOwnProperty.call(m,u)){u=m[u];}return f(u,o);};})();</script>
-<script src="releases/r-ce55155801ca31b98f1c6a02/index.js"></script>
+		<script>(function(){var m={"touhotato_native.web.template_release.wasm32.nothreads.wasm":"releases/r-850ea12b80ef7608c993fe34/touhotato_native.web.template_release.wasm32.nothreads.wasm"};var f=window.fetch.bind(window);window.fetch=function(u,o){if(typeof u==="string"&&Object.prototype.hasOwnProperty.call(m,u)){u=m[u];}return f(u,o);};})();</script>
+<script src="releases/r-850ea12b80ef7608c993fe34/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"releases/r-ce55155801ca31b98f1c6a02/index","experimentalVK":false,"fileSizes":{"releases/r-ce55155801ca31b98f1c6a02/index.pck":52229100,"releases/r-ce55155801ca31b98f1c6a02/index.wasm":1350802},"focusCanvas":true,"gdextensionLibs":["touhotato_native.web.template_release.wasm32.nothreads.wasm"],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"releases/r-850ea12b80ef7608c993fe34/index","experimentalVK":false,"fileSizes":{"releases/r-850ea12b80ef7608c993fe34/index.pck":52252428,"releases/r-850ea12b80ef7608c993fe34/index.wasm":1350802},"focusCanvas":true,"gdextensionLibs":["touhotato_native.web.template_release.wasm32.nothreads.wasm"],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 
 (function () {
@@ -637,7 +637,7 @@ const GODOT_THREADS_ENABLED = false;
 		}
 	}
 
-	// 読み込みの進み具合に releases/r-ce55155801ca31b98f1c6a02/index.side.wasm（約44MB）を数える。Godot の onProgress は releases/r-ce55155801ca31b98f1c6a02/index.pck と releases/r-ce55155801ca31b98f1c6a02/index.wasm
+	// 読み込みの進み具合に releases/r-850ea12b80ef7608c993fe34/index.side.wasm（約44MB）を数える。Godot の onProgress は releases/r-850ea12b80ef7608c993fe34/index.pck と releases/r-850ea12b80ef7608c993fe34/index.wasm
 	// だけを数え、side module は Emscripten が自分で取りに行くため、100% の後に止まって見えていた。
 	// その取得の応答を、同じ中身のまま数えながら通す（二重に落とさない）。
 	const sideProgress = {current: 0, total: 0};
