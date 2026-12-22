@@ -374,7 +374,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":27769932,"index.wasm":1350802},"focusCanvas":true,"gdextensionLibs":["touhotato_native.web.template_release.wasm32.nothreads.wasm"],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":26831036,"index.wasm":1350802},"focusCanvas":true,"gdextensionLibs":["touhotato_native.web.template_release.wasm32.nothreads.wasm"],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 
 (function () {
@@ -385,6 +385,25 @@ const GODOT_THREADS_ENABLED = false;
 	window.__touhotato_save_lock_held = false;
 	let saveLockRelease = null;
 	let saveLockAttempt = null;
+	// 2026-12-22 keep-1222: the game's virtual file system is filled once, at load. A tab that gets
+	// the lock after another page held it has a stale copy, so it reloads instead of writing.
+	const SAVE_OWNER_KEY = 'touhotato-save-writer-owner';
+	const saveTabId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+	let saveLockRefused = false;
+	let saveLockHeldBefore = false;
+	function saveCopyIsStale() {
+		if (saveLockRefused) {
+			return true;
+		}
+		if (!saveLockHeldBefore) {
+			return false;
+		}
+		try {
+			return window.localStorage.getItem(SAVE_OWNER_KEY) !== saveTabId;
+		} catch (err) {
+			return false;
+		}
+	}
 	window.__touhotato_try_save_lock = function () {
 		if (window.__touhotato_save_lock_held) {
 			return Promise.resolve(true);
@@ -402,10 +421,23 @@ const GODOT_THREADS_ENABLED = false;
 				{mode: 'exclusive', ifAvailable: true},
 				function (lock) {
 					if (!lock) {
+						saveLockRefused = true;
 						window.__touhotato_save_lock_held = false;
 						saveLockAttempt = null;
 						resolveAttempt(false);
 						return;
+					}
+					if (saveCopyIsStale()) {
+						// Returning releases the lock; held stays false, so nothing is written.
+						resolveAttempt(false);
+						window.location.reload();
+						return;
+					}
+					saveLockHeldBefore = true;
+					try {
+						window.localStorage.setItem(SAVE_OWNER_KEY, saveTabId);
+					} catch (err) {
+						console.warn('Touhotato save owner mark failed:', err);
 					}
 					window.__touhotato_save_lock_held = true;
 					resolveAttempt(true);
@@ -724,8 +756,13 @@ const GODOT_THREADS_ENABLED = false;
 			'--stage1-overlay-base64=' + overlayBase64
 		);
 	}
+	// 2026-12-22 keep-1222: audio buffer length (engine default on the Web is 50 ms). 100 ms stops the
+	// crackle on busy machines and delays sound effects by about 0.05 s. Compare with ?latency=50.
+	const AUDIO_OUTPUT_LATENCY_MS = 100;
+	const latencyQuery = parseInt(query.get('latency') || '', 10);
+	const audioLatencyMs = latencyQuery >= 20 && latencyQuery <= 400 ? latencyQuery : AUDIO_OUTPUT_LATENCY_MS;
 	const engineConfig = Object.assign({}, GODOT_CONFIG, {
-		'args': ['--main-pack', mainPack]
+		'args': ['--main-pack', mainPack, '--audio-output-latency', String(audioLatencyMs)]
 			.concat(GODOT_CONFIG['args'] || [])
 			.concat(stage1QaArgs),
 		'onProgress': function (current, total) {
