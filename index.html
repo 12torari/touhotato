@@ -17,9 +17,9 @@
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 		<meta name="apple-mobile-web-app-title" content="Touhotato">
 		<!-- 2026-12-05: ホーム画面に置いたときの名前・アイコン・開き方（Android の Chrome が全画面で開く）。
-		     公開物を作る手順（tools/qa/web/build_public_export.ps1）が releases/r-ab7ebd248cf51366aa38fbf2/index.webmanifest を書き出し後に足す。
+		     公開物を作る手順（tools/qa/web/build_public_export.ps1）が releases/r-6fa7fdf6736c68eaa071119d/index.webmanifest を書き出し後に足す。
 		     オフライン用の service worker は作らない。 -->
-		<link rel="manifest" href="releases/r-ab7ebd248cf51366aa38fbf2/index.webmanifest">
+		<link rel="manifest" href="releases/r-6fa7fdf6736c68eaa071119d/index.webmanifest">
 		<title>touhotato</title>
 		<style>
 html, body, #canvas {
@@ -331,8 +331,8 @@ body {
 /* 縦画面案内オーバーレイは 2026-12-05 に外した（作者の答え「案A 縦のまま戦闘まで遊べるように、画面を縦長に作り直す」）。
    縦向きでは、ゲームが画面を 幅360 × 高さ640〜880 に切り替えて、そのまま遊べる（scripts/managers/screen_scale_manager.gd）。 */
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="releases/r-ab7ebd248cf51366aa38fbf2/index.icon.png" />
-<link rel="apple-touch-icon" href="releases/r-ab7ebd248cf51366aa38fbf2/index.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="releases/r-6fa7fdf6736c68eaa071119d/index.icon.png" />
+<link rel="apple-touch-icon" href="releases/r-6fa7fdf6736c68eaa071119d/index.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -348,7 +348,7 @@ body {
 
 		<div id="status">
 			<div id="status-fanwork">本作は上海アリス幻樂団の『東方Project』の二次創作であり、上海アリス幻樂団とは一切関係のない非公式のファンメイド作品です。</div>
-			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="releases/r-ab7ebd248cf51366aa38fbf2/index.png" alt="">
+			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="releases/r-6fa7fdf6736c68eaa071119d/index.png" alt="">
 			<!-- Inline PNGs travel with index.html in both staging and versioned public releases.
 			     docs/design/publicpage-fable-20261220/make_page.py hero('s'), hero('w'), shot-sample-1..3.png -->
 			<div id="status-art" aria-hidden="true">
@@ -372,10 +372,10 @@ body {
 			</div>
 		</div>
 
-		<script>(function(){var m={"touhotato_native.web.template_release.wasm32.nothreads.wasm":"releases/r-ab7ebd248cf51366aa38fbf2/touhotato_native.web.template_release.wasm32.nothreads.wasm"};var f=window.fetch.bind(window);window.fetch=function(u,o){if(typeof u==="string"&&Object.prototype.hasOwnProperty.call(m,u)){u=m[u];}return f(u,o);};})();</script>
-<script src="releases/r-ab7ebd248cf51366aa38fbf2/index.js"></script>
+		<script>(function(){var m={"touhotato_native.web.template_release.wasm32.nothreads.wasm":"releases/r-6fa7fdf6736c68eaa071119d/touhotato_native.web.template_release.wasm32.nothreads.wasm"};var f=window.fetch.bind(window);window.fetch=function(u,o){if(typeof u==="string"&&Object.prototype.hasOwnProperty.call(m,u)){u=m[u];}return f(u,o);};})();</script>
+<script src="releases/r-6fa7fdf6736c68eaa071119d/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"releases/r-ab7ebd248cf51366aa38fbf2/index","experimentalVK":false,"fileSizes":{"releases/r-ab7ebd248cf51366aa38fbf2/index.pck":27769932,"releases/r-ab7ebd248cf51366aa38fbf2/index.wasm":1350802},"focusCanvas":true,"gdextensionLibs":["touhotato_native.web.template_release.wasm32.nothreads.wasm"],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"releases/r-6fa7fdf6736c68eaa071119d/index","experimentalVK":false,"fileSizes":{"releases/r-6fa7fdf6736c68eaa071119d/index.pck":26874364,"releases/r-6fa7fdf6736c68eaa071119d/index.wasm":1350802},"focusCanvas":true,"gdextensionLibs":["touhotato_native.web.template_release.wasm32.nothreads.wasm"],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 
 (function () {
@@ -386,6 +386,25 @@ const GODOT_THREADS_ENABLED = false;
 	window.__touhotato_save_lock_held = false;
 	let saveLockRelease = null;
 	let saveLockAttempt = null;
+	// 2026-12-22 keep-1222: the game's virtual file system is filled once, at load. A tab that gets
+	// the lock after another page held it has a stale copy, so it reloads instead of writing.
+	const SAVE_OWNER_KEY = 'touhotato-save-writer-owner';
+	const saveTabId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+	let saveLockRefused = false;
+	let saveLockHeldBefore = false;
+	function saveCopyIsStale() {
+		if (saveLockRefused) {
+			return true;
+		}
+		if (!saveLockHeldBefore) {
+			return false;
+		}
+		try {
+			return window.localStorage.getItem(SAVE_OWNER_KEY) !== saveTabId;
+		} catch (err) {
+			return false;
+		}
+	}
 	window.__touhotato_try_save_lock = function () {
 		if (window.__touhotato_save_lock_held) {
 			return Promise.resolve(true);
@@ -403,10 +422,23 @@ const GODOT_THREADS_ENABLED = false;
 				{mode: 'exclusive', ifAvailable: true},
 				function (lock) {
 					if (!lock) {
+						saveLockRefused = true;
 						window.__touhotato_save_lock_held = false;
 						saveLockAttempt = null;
 						resolveAttempt(false);
 						return;
+					}
+					if (saveCopyIsStale()) {
+						// Returning releases the lock; held stays false, so nothing is written.
+						resolveAttempt(false);
+						window.location.reload();
+						return;
+					}
+					saveLockHeldBefore = true;
+					try {
+						window.localStorage.setItem(SAVE_OWNER_KEY, saveTabId);
+					} catch (err) {
+						console.warn('Touhotato save owner mark failed:', err);
 					}
 					window.__touhotato_save_lock_held = true;
 					resolveAttempt(true);
@@ -637,7 +669,7 @@ const GODOT_THREADS_ENABLED = false;
 		}
 	}
 
-	// 読み込みの進み具合に releases/r-ab7ebd248cf51366aa38fbf2/index.side.wasm（約44MB）を数える。Godot の onProgress は releases/r-ab7ebd248cf51366aa38fbf2/index.pck と releases/r-ab7ebd248cf51366aa38fbf2/index.wasm
+	// 読み込みの進み具合に releases/r-6fa7fdf6736c68eaa071119d/index.side.wasm（約44MB）を数える。Godot の onProgress は releases/r-6fa7fdf6736c68eaa071119d/index.pck と releases/r-6fa7fdf6736c68eaa071119d/index.wasm
 	// だけを数え、side module は Emscripten が自分で取りに行くため、100% の後に止まって見えていた。
 	// その取得の応答を、同じ中身のまま数えながら通す（二重に落とさない）。
 	const sideProgress = {current: 0, total: 0};
@@ -725,8 +757,13 @@ const GODOT_THREADS_ENABLED = false;
 			'--stage1-overlay-base64=' + overlayBase64
 		);
 	}
+	// 2026-12-22 keep-1222: audio buffer length (engine default on the Web is 50 ms). 100 ms stops the
+	// crackle on busy machines and delays sound effects by about 0.05 s. Compare with ?latency=50.
+	const AUDIO_OUTPUT_LATENCY_MS = 100;
+	const latencyQuery = parseInt(query.get('latency') || '', 10);
+	const audioLatencyMs = latencyQuery >= 20 && latencyQuery <= 400 ? latencyQuery : AUDIO_OUTPUT_LATENCY_MS;
 	const engineConfig = Object.assign({}, GODOT_CONFIG, {
-		'args': ['--main-pack', mainPack]
+		'args': ['--main-pack', mainPack, '--audio-output-latency', String(audioLatencyMs)]
 			.concat(GODOT_CONFIG['args'] || [])
 			.concat(stage1QaArgs),
 		'onProgress': function (current, total) {

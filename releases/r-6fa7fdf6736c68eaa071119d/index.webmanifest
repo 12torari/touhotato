@@ -1,8 +1,8 @@
 {
   "name": "Touhotato",
   "short_name": "Touhotato",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "../../",
+  "scope": "../../",
   "display": "fullscreen",
   "orientation": "any",
   "background_color": "#000000",
